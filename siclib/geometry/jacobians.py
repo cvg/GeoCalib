@@ -5,7 +5,6 @@ import torch
 # flake8: noqa: E741
 
 
-@torch.jit.script
 def J_vecnorm(vec: torch.Tensor) -> torch.Tensor:
     """Compute the jacobian of vec / norm2(vec).
 
@@ -27,13 +26,11 @@ def J_vecnorm(vec: torch.Tensor) -> torch.Tensor:
     return identity / norm_x - (xxT / norm_x**3)  # (..., D, D)
 
 
-@torch.jit.script
 def J_focal2fov(focal: torch.Tensor, h: torch.Tensor) -> torch.Tensor:
     """Compute the jacobian of the focal2fov function."""
     return -4 * h / (4 * focal**2 + h**2)
 
 
-@torch.jit.script
 def J_up_projection(uv: torch.Tensor, abc: torch.Tensor, wrt: str = "uv") -> torch.Tensor:
     """Compute the jacobian of the up-vector projection.
 
