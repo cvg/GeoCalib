@@ -1,4 +1,5 @@
 name: openpano_radial
+camera_model: simple_radial
 base_dir: data/openpano
 pano_dir: "${.base_dir}/panoramas"
 images_per_pano: 16
