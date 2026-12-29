@@ -549,7 +549,7 @@ This will create the training set in ```data/openpano/openpano``` with about 37k
 To create the OpenPano dataset with radial distortion, run the following command:
 
 ```bash
-python -m siclib.datasets.create_dataset_from_pano --config-name openpano_radial
+python -m siclib.datasets.create_dataset_from_pano --config-name openpano-radial
 ```
 
 </details>

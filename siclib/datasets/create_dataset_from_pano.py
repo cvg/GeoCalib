@@ -245,9 +245,7 @@ class DatasetGenerator:
             k1_hat = torch.tensor(params["k1_hat"])
             vfov = torch.tensor(params["vfov"])
             focal = fov2focal(vfov, height)
-            focal = focal
-            rel_focal = focal / height
-            k1 = k1_hat * rel_focal
+            k1 = k1_hat * (focal / height) ** 2
 
             # distance to image corner
             # r_max_im = f_px * r_max * (1 + k1*r_max**2)
@@ -255,13 +253,15 @@ class DatasetGenerator:
             min_permissible_rmax = torch.sqrt((height / 2) ** 2 + (width / 2) ** 2)
             r_max = brown_max_radius(k1=k1, k2=0)
             lowest_possible_f_px = min_permissible_rmax / (r_max * (1 + k1 * r_max**2))
-            valid = lowest_possible_f_px <= focal
+            valid = (k1 >= 0) | (lowest_possible_f_px <= focal)
 
             f = torch.where(valid, focal, lowest_possible_f_px)
             vfov = focal2fov(f, height)
 
             params["vfov"] = vfov
-            params |= {"k1": k1}
+            params["k1"] = k1
+            # BaseCamera.from_dict uses k1_hat. Keep the same k1 if the focal length changed.
+            params["k1_hat"] = k1 / (f / height) ** 2
 
         cam = self.camera_model.from_dict(params).float().to(self.device)
         gravity = Gravity.from_rp(params["roll"], params["pitch"]).float().to(self.device)
